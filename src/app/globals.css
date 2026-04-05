@@ -1,26 +1,55 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
+@layer base {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --primary: #000000;
+    --primary-dark: #000000;
+    
+    /* Exact Telkom University Palette from Image */
+    --telu-white: #ffffff;
+    --telu-black: #000000;
+    --telu-red: #ed1e28;
+    --telu-maroon: #b6252a;
+    --telu-light-gray: #959597;
+    --telu-dark-gray: #55565b;
+  }
+  
+  body {
+    @apply antialiased text-[#000000] bg-[#f8f9fa] selection:bg-[#959597]/30 selection:text-[#000000];
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* High contrast solid dark button */
+  .btn-primary {
+    @apply flex items-center justify-center bg-slate-900 text-white px-5 py-3 rounded-[16px]
+           shadow-sm hover:bg-black hover:scale-[1.02] active:scale-95
+           transition-all duration-300 ease-out font-semibold text-sm tracking-wide
+           disabled:opacity-60 disabled:cursor-not-allowed disabled:hover:scale-100;
+  }
+
+  /* Solid white button */
+  .btn-secondary {
+    @apply flex items-center justify-center bg-white border border-slate-200 text-slate-800 px-5 py-3 rounded-[16px]
+           hover:border-slate-300 hover:bg-slate-50 hover:scale-[1.02] active:scale-95
+           transition-all duration-300 font-semibold text-sm;
+  }
+
+  /* Crisp Input fields */
+  .input-field {
+    @apply w-full bg-[#f4f4f5] border border-transparent rounded-[16px] px-4 py-3.5
+           focus:outline-none focus:ring-0 focus:bg-white focus:border-slate-300 focus:shadow-[0_4px_20px_rgba(0,0,0,0.03)]
+           transition-all duration-300 text-sm placeholder:text-slate-400 text-slate-800 font-medium;
+  }
+
+  /* Core Bento Box Container */
+  .bento-card {
+    @apply bg-white rounded-[28px] border border-slate-100 shadow-[0_2px_12px_-2px_rgba(0,0,0,0.02)] 
+           p-7 transition-all duration-300 hover:shadow-[0_8px_24px_-4px_rgba(0,0,0,0.04)] overflow-hidden;
+  }
+}
+
+/* Remove gradient text completely, replace with bold solid color */
+.grad-text {
+  @apply text-slate-900 font-black;
 }
