@@ -10,6 +10,8 @@ import {
 import {
   ArrowLeft, ExternalLink, Target, Sparkles, Clock, BookOpen, Activity, Map
 } from "lucide-react";
+import { MarketInsightsCard } from "@/components/analysis/MarketInsightsCard";
+import { SkillGapItem } from "@/components/analysis/SkillGapItem";
 
 export default function AnalysisDetailPage() {
   const { sessionId } = useParams();
@@ -63,7 +65,7 @@ export default function AnalysisDetailPage() {
     );
   }
 
-  const { roadmap, match_score, job_role, skill_gaps = [] } = data;
+  const { roadmap, match_score, job_role, skill_gaps = [], market_insights } = data;
 
   // ── Score color ──────────────────────────────────────────────
   let scoreColor = "#ed1e28";
@@ -181,6 +183,10 @@ export default function AnalysisDetailPage() {
         </div>
       </div>
 
+      <div className="mb-8">
+        <MarketInsightsCard insights={market_insights || {}} />
+      </div>
+
       <div className="grid lg:grid-cols-12 gap-8 items-start">
 
         {/* Left Column — Priority Chart */}
@@ -259,6 +265,20 @@ export default function AnalysisDetailPage() {
               <p className="text-[#959597] font-medium text-sm">
                 Transkripmu sudah sangat mumpuni untuk mengejar karir ini.
               </p>
+            </div>
+          )}
+
+          {/* Skill Gaps Detail */}
+          {skill_gaps && skill_gaps.length > 0 && (
+            <div className="bg-white rounded-[24px] p-7 shadow-sm border border-[#959597]/20 border-t-[6px] border-t-orange-500">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="text-lg font-bold text-gray-900 border-b border-gray-100 pb-2 w-full">Detail Rekomendasi Skill</h3>
+              </div>
+              <div className="space-y-2 max-h-[600px] overflow-y-auto pr-2">
+                {skill_gaps.map((skill: any, idx: number) => (
+                  <SkillGapItem key={idx} skill={skill} />
+                ))}
+              </div>
             </div>
           )}
         </div>

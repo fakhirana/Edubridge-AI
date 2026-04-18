@@ -15,7 +15,9 @@ import {
   Settings,
   FileText,
   ChevronDown,
-  X
+  X,
+  Database,
+  Briefcase
 } from "lucide-react";
 
 const navGroups = [
@@ -34,6 +36,14 @@ const navGroups = [
     items: [
       { href: "/analysis", label: "Analisis Karir", icon: BarChart2 },
       { href: "/compare", label: "Bandingkan Karir", icon: GitCompare },
+    ]
+  },
+  {
+    label: "Scraping",
+    icon: Database,
+    items: [
+      { href: "/scraping", label: "Scraping Dashboard", icon: Database },
+      { href: "/scraping/jobs", label: "Job Results", icon: Briefcase },
     ]
   }
 ];
