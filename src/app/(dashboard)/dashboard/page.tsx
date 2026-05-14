@@ -4,13 +4,16 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuthStore } from "@/store/authStore";
 import { analysisApi, transcriptApi } from "@/services/api";
-import { Upload, BarChart2, GitCompare, Clock, TrendingUp, Sparkles, ArrowRight, Activity } from "lucide-react";
+import { Upload, BarChart2, GitCompare, Clock, TrendingUp, Sparkles, ArrowRight, FileText, ArrowUpRight, Plus, ChevronLeft, ChevronRight } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
 export default function DashboardPage() {
   const { user } = useAuthStore();
   const [history, setHistory] = useState<any[]>([]);
   const [transcripts, setTranscripts] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 5;
 
   useEffect(() => {
     const fetchData = async () => {
@@ -30,185 +33,243 @@ export default function DashboardPage() {
     fetchData();
   }, []);
 
-  const quickActions = [
-    {
-      href: "/upload",
-      icon: Upload,
-      label: "Unggah Transkrip",
-      desc: "Mulai perjalanan karirmu.",
-    },
-    {
-      href: "/analysis",
-      icon: BarChart2,
-      label: "Lihat Analisis",
-      desc: "Evaluasi kesesuaian skill.",
-    },
-    {
-      href: "/compare",
-      icon: GitCompare,
-      label: "Bandingkan Karir",
-      desc: "Timbang opsi path terbaik.",
-    },
-  ];
+  const topScore = history.length > 0 ? Math.max(...history.map((h) => h.match_score)) : 0;
+
+  // Animation variants
+  const bentoVariants = {
+    hidden: { opacity: 0, y: 20 },
+    show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 300, damping: 24 } }
+  };
+
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    show: {
+      opacity: 1,
+      transition: { staggerChildren: 0.1 }
+    }
+  };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-700 pb-20">
-      {/* Telkom Literal Palette Hero Banner: Soft Light Gray */}
-      <div className="relative bg-[#ffffff] bg-gradient-to-br from-[#ffffff] to-[#959597]/10 p-10 sm:p-14 rounded-none rounded-br-[80px] overflow-hidden shadow-sm border border-[#959597]/20 border-b-8 border-b-[#ed1e28]">
-        {/* Artistic Overlay Graphics */}
-        <div className="absolute top-0 right-0 w-[400px] h-[400px] border-[60px] border-[#959597]/10 rounded-full -translate-y-1/2 translate-x-1/4 pointer-events-none"></div>
-        <div className="absolute bottom-10 right-20 w-40 h-40 bg-[#ed1e28]/10 rounded-full pointer-events-none blur-2xl"></div>
-        <div className="absolute top-1/2 right-24 w-6 h-6 border-2 border-[#b6252a]/30 rounded-sm rotate-45 pointer-events-none shadow-sm"></div>
-
-        <div className="relative z-10 max-w-2xl">
-          <p className="text-[#55565b] font-bold tracking-widest uppercase text-xs mb-3 flex items-center gap-2">
-            <span className="w-8 h-0.5 bg-[#ed1e28] inline-block"></span>
-            EduBridge Intelligence
-          </p>
-          <h1 className="text-4xl sm:text-6xl font-black tracking-tight leading-tight mb-4 text-[#000000]">
-            Selamat Datang, <br/><span className="text-[#b6252a]">{user?.name?.split(" ")[0]}</span>.
-          </h1>
-          <p className="text-sm sm:text-base font-medium text-[#55565b] max-w-lg leading-relaxed mb-8">
-            Sebuah pendekatan mutakhir untuk merancang masa depan Anda berlandaskan Modern Technology & Firm Principles.
-          </p>
-          <Link href="/upload" className="inline-flex items-center justify-center bg-[#b6252a] text-[#ffffff] px-8 py-3.5 rounded-none rounded-tl-xl rounded-br-xl font-bold tracking-wide hover:bg-[#ed1e28] transition-colors shadow-md shadow-[#b6252a]/20">
-            Unggah Transkrip
-          </Link>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 px-4 sm:px-0">
-        
-        {/* Left Column: Timeline / Main Content (span 8) */}
-        <div className="lg:col-span-8 space-y-10">
+    <div className="max-w-[1400px] mx-auto p-4 sm:p-6 lg:p-8 min-h-screen bg-[#f8f9fa]">
+      
+      <motion.div 
+        variants={containerVariants}
+        initial="hidden"
+        animate="show"
+        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6"
+      >
+        {/* BENTO 1: HERO (Span 2x2) */}
+        <motion.div 
+          variants={bentoVariants}
+          className="md:col-span-2 lg:col-span-2 lg:row-span-2 relative bg-white border border-[#959597]/20 rounded-[40px] p-8 sm:p-12 overflow-hidden flex flex-col justify-between min-h-[464px] group shadow-sm"
+        >
+          {/* Animated Aurora Background */}
+          <div className="absolute top-[-20%] right-[-10%] w-[80%] h-[80%] bg-[#ed1e28] rounded-full blur-[120px] opacity-10 group-hover:opacity-20 transition-opacity duration-1000 pointer-events-none animate-pulse" />
+          <div className="absolute bottom-[-20%] left-[-10%] w-[60%] h-[60%] bg-[#ff4b55] rounded-full blur-[100px] opacity-5 pointer-events-none" />
           
-          <div className="flex items-end justify-between border-b border-[#959597]/30 pb-4">
+          <div className="relative z-10 flex flex-col h-full justify-between">
             <div>
-              <h2 className="text-3xl font-black text-[#000000] tracking-tighter">Riwayat Analisis</h2>
-              <p className="text-[#55565b] font-medium text-sm mt-1">Jejak eksplorasi karir Anda</p>
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-50 border border-red-100 text-[#ed1e28] text-xs font-bold tracking-widest uppercase mb-8 shadow-sm">
+                <Sparkles size={14} className="text-[#ed1e28]" />
+                <span>EduBridge AI</span>
+              </div>
+              
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-[#000000] leading-[1.1] mb-6">
+                Rancang<br/>
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#ed1e28] to-[#ff4b55]">Masa Depanmu.</span>
+              </h1>
+              
+              <p className="text-[#55565b] font-medium text-lg max-w-sm leading-relaxed">
+                Halo, {user?.name?.split(" ")[0] || "Student"}. AI kami siap membedah transkripmu dan mencarikan peta karir terbaik.
+              </p>
             </div>
-            <div className="text-right">
-              <span className="text-4xl font-black text-[#b6252a]">{history.length}</span>
-              <span className="text-xs font-bold text-[#959597] block -mt-1 uppercase tracking-widest">Total</span>
+
+            <div className="mt-10">
+              <Link href="/upload" className="inline-flex items-center justify-between w-full sm:w-auto gap-6 bg-[#ed1e28] text-white px-8 py-5 rounded-[24px] font-black text-lg hover:bg-[#c2141d] transition-all hover:scale-[1.02] active:scale-[0.98] shadow-md shadow-[#ed1e28]/20">
+                <span>Analisis Transkrip</span>
+                <div className="w-10 h-10 rounded-full bg-white/20 text-white flex items-center justify-center">
+                  <ArrowUpRight size={20} />
+                </div>
+              </Link>
             </div>
           </div>
+        </motion.div>
 
-          <div className="relative p-6 sm:p-10 bg-[#ffffff] border border-[#959597]/20 rounded-[32px] shadow-[0_8px_30px_rgba(0,0,0,0.03)]">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-[#959597]/10 rounded-full blur-[80px] -translate-y-1/2 pointer-events-none"></div>
-            {isLoading ? (
-              <div className="py-20 flex justify-center items-center">
-                <div className="animate-spin rounded-full h-10 w-10 border-t-2 border-b-2 border-[#b6252a]"></div>
-              </div>
-            ) : history.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-20 bg-[#ffffff] border border-[#959597]/20 rounded-[24px]">
-                <div className="w-16 h-16 bg-[#ffffff] border border-[#959597]/30 shadow-sm flex items-center justify-center mb-6 rotate-3">
-                  <div className="w-4 h-4 bg-[#ed1e28] rounded-full"></div>
-                </div>
-                <p className="text-[#000000] font-extrabold text-xl">Kanvas Kosong</p>
-                <p className="text-[#55565b] font-medium text-sm mt-2 text-center max-w-sm">Mulai rancang arsitektur masa depan Anda sekarang.</p>
-              </div>
-            ) : (
-              <div className="relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-[#b6252a]/20 before:to-transparent z-10">
-                {history.slice(0, 5).map((session, i) => (
-                  <div key={session.session_id} className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group mb-8 last:mb-0">
-                    <div className="flex items-center justify-center w-16 h-16 rounded-full border-4 border-[#ffffff] bg-[#b6252a] text-[#ffffff] shadow-sm shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10 transition-transform group-hover:scale-110">
-                      <span className="font-bold text-xs">{session.match_score}%</span>
-                    </div>
-                    
-                    <div className="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] p-6 rounded-[24px] bg-[#ffffff] border border-[#959597]/20 shadow-sm group-hover:shadow-md transition-all duration-300 group-hover:border-[#b6252a]/50 relative overflow-hidden">
-                      <div className="absolute top-0 left-0 w-1.5 h-full bg-[#959597]/20 group-hover:bg-[#b6252a] transition-colors"></div>
-                      
-                      <div className="flex justify-between items-start mb-3 pl-2">
-                        <div className="space-y-1">
-                          <p className="font-extrabold text-[#000000] text-lg leading-tight">{session.job_role}</p>
-                          <p className="text-xs font-bold text-[#959597] flex items-center gap-1.5">
-                            <Clock size={12} className="text-[#b6252a]/80" />
-                            {new Date(session.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}
-                          </p>
+        {/* BENTO 2: HIGHEST SCORE */}
+        <motion.div 
+          variants={bentoVariants}
+          className="md:col-span-1 lg:col-span-1 bg-gradient-to-br from-[#ed1e28] to-[#b6252a] rounded-[40px] p-8 text-white flex flex-col justify-between relative overflow-hidden min-h-[220px] group"
+        >
+          <TrendingUp size={120} className="absolute -right-6 -bottom-6 text-black opacity-10 group-hover:scale-110 transition-transform duration-500" />
+          
+          <div className="relative z-10">
+            <div className="w-12 h-12 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center mb-6">
+              <TrendingUp size={24} className="text-white" />
+            </div>
+            <p className="text-white/80 font-bold uppercase tracking-widest text-xs mb-2">Skor Tertinggi</p>
+            <div className="flex items-baseline gap-1">
+              <h2 className="text-6xl font-black tracking-tighter">{topScore}</h2>
+              <span className="text-3xl font-bold text-white/60">%</span>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* BENTO 3: TOTAL TRANSCRIPTS */}
+        <motion.div 
+          variants={bentoVariants}
+          className="md:col-span-1 lg:col-span-1 bg-white border border-gray-200 rounded-[40px] p-8 flex flex-col justify-between relative overflow-hidden min-h-[220px] hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] transition-shadow duration-300"
+        >
+          <FileText size={120} className="absolute -right-6 -bottom-6 text-gray-100 opacity-50" />
+          
+          <div className="relative z-10">
+            <div className="w-12 h-12 rounded-full bg-gray-100 flex items-center justify-center mb-6 text-black">
+              <FileText size={24} />
+            </div>
+            <p className="text-gray-500 font-bold uppercase tracking-widest text-xs mb-2">Dokumen Disimpan</p>
+            <h2 className="text-6xl font-black tracking-tighter text-black">{transcripts.length}</h2>
+          </div>
+        </motion.div>
+
+        {/* BENTO 4: QUICK ACTION - COMPARE */}
+        <motion.div 
+          variants={bentoVariants}
+          className="md:col-span-1 lg:col-span-1 bg-white border border-gray-200 rounded-[40px] p-8 flex flex-col justify-between hover:bg-gray-50 transition-colors duration-300 min-h-[220px] group cursor-pointer"
+        >
+          <Link href="/compare" className="w-full h-full flex flex-col justify-between">
+            <div className="w-14 h-14 rounded-full bg-gray-100 text-black flex items-center justify-center group-hover:scale-110 group-hover:bg-[#ed1e28] group-hover:text-white transition-all duration-300">
+              <GitCompare size={24} />
+            </div>
+            <div>
+              <h3 className="text-xl font-black text-black mb-1">Bandingkan<br/>Karir</h3>
+              <p className="text-gray-500 text-sm font-medium">Timbang opsi terbaik</p>
+            </div>
+          </Link>
+        </motion.div>
+
+        {/* BENTO 5: QUICK ACTION - HISTORY */}
+        <motion.div 
+          variants={bentoVariants}
+          className="md:col-span-1 lg:col-span-1 bg-[#f4f4f5] border border-gray-200 rounded-[40px] p-8 flex flex-col justify-between hover:bg-gray-200 transition-colors duration-300 min-h-[220px] group cursor-pointer"
+        >
+          <Link href="/analysis" className="w-full h-full flex flex-col justify-between">
+            <div className="w-14 h-14 rounded-full bg-white text-black flex items-center justify-center group-hover:scale-110 shadow-sm transition-all duration-300">
+              <BarChart2 size={24} />
+            </div>
+            <div>
+              <h3 className="text-xl font-black text-black mb-1">Semua<br/>Analisis</h3>
+              <p className="text-gray-500 text-sm font-medium">Lihat rekam jejak</p>
+            </div>
+          </Link>
+        </motion.div>
+      </motion.div>
+
+      {/* RECENT HISTORY LIST */}
+      <motion.div 
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.4, duration: 0.6 }}
+        className="mt-6 bg-white border border-gray-200 rounded-[40px] p-6 sm:p-10"
+      >
+        <div className="flex justify-between items-center mb-8">
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-black text-black tracking-tight">Analisis Terkini</h2>
+            <p className="text-gray-500 font-medium mt-1">Eksplorasi yang baru saja kamu lakukan</p>
+          </div>
+          <Link href="/analysis" className="hidden sm:flex w-12 h-12 rounded-full bg-gray-100 hover:bg-gray-200 items-center justify-center transition-colors">
+            <ArrowRight size={20} className="text-black" />
+          </Link>
+        </div>
+
+        {isLoading ? (
+          <div className="py-16 flex justify-center items-center">
+            <div className="w-12 h-12 border-[4px] border-gray-200 border-t-[#ed1e28] rounded-full animate-spin" />
+          </div>
+        ) : history.length === 0 ? (
+          <div className="py-16 flex flex-col items-center justify-center text-center bg-gray-50 rounded-[32px] border border-dashed border-gray-300">
+            <motion.div 
+              animate={{ y: [0, -10, 0] }} 
+              transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+              className="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-sm mb-4"
+            >
+              <Activity size={32} className="text-gray-400" />
+            </motion.div>
+            <h3 className="text-xl font-bold text-black mb-2">Belum ada aktivitas</h3>
+            <p className="text-gray-500 max-w-sm">Kamu belum pernah menganalisis transkrip apapun. Mulai sekarang untuk melihat hasilnya di sini.</p>
+          </div>
+        ) : (
+          <div>
+            <div className="flex flex-col gap-3">
+              <AnimatePresence mode="popLayout">
+                {history.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage).map((session, index) => (
+                  <motion.div
+                    key={session.session_id}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    transition={{ duration: 0.3, delay: index * 0.05 }}
+                  >
+                    <Link 
+                      href={`/analysis/${session.session_id}`} 
+                      className="group flex flex-col sm:flex-row sm:items-center justify-between p-5 sm:p-6 rounded-[28px] bg-white border border-transparent hover:border-[#ed1e28]/20 hover:bg-red-50/30 transition-all duration-300 gap-4 hover:shadow-[0_10px_30px_-10px_rgba(237,30,40,0.1)] hover:-translate-y-1"
+                    >
+                      <div className="flex items-center gap-5">
+                        <div className="w-16 h-16 rounded-[20px] bg-red-50 text-[#ed1e28] flex items-center justify-center font-black text-xl shrink-0 group-hover:scale-110 group-hover:bg-[#ed1e28] group-hover:text-white transition-all duration-300 shadow-sm">
+                          {session.match_score}%
                         </div>
-                        <Link href={`/analysis/${session.session_id}`} className="w-8 h-8 rounded-full bg-[#959597]/10 text-[#ed1e28] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all hover:bg-[#ed1e28] hover:text-[#ffffff]">
-                          <ArrowRight size={14} />
-                        </Link>
+                        <div>
+                          <h4 className="font-bold text-xl text-black group-hover:text-[#ed1e28] transition-colors">{session.job_role}</h4>
+                          <div className="flex items-center gap-3 mt-1 text-sm font-medium text-gray-500">
+                            <span className="flex items-center gap-1.5"><Clock size={14} className="text-[#959597]" /> {new Date(session.created_at).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })}</span>
+                          </div>
+                        </div>
                       </div>
-
-                      <div className="flex flex-wrap items-center gap-2 mt-4 pl-2">
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[8px] bg-[#ffffff] border border-[#959597]/30 text-[#55565b] text-[10px] font-bold uppercase tracking-widest shadow-sm">
-                          <Sparkles size={10} className="text-[#000000]" /> Analisis Penuh
-                        </span>
-                        {session.match_score > 80 && (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[8px] bg-[#ffffff] border border-[#ed1e28]/50 text-[#b6252a] text-[10px] font-bold uppercase tracking-widest shadow-sm">
-                            <TrendingUp size={10} /> Rekomendasi Utama
-                          </span>
-                        )}
+                      
+                      <div className="flex items-center justify-end sm:justify-center w-12 h-12 rounded-full sm:bg-white sm:shadow-sm sm:border sm:border-gray-100 sm:group-hover:bg-[#ed1e28] sm:group-hover:border-[#ed1e28] sm:group-hover:text-white transition-all text-gray-400 self-end sm:self-auto">
+                        <ArrowRight size={20} className="sm:group-hover:translate-x-1 transition-transform" />
                       </div>
-                    </div>
-                  </div>
+                    </Link>
+                  </motion.div>
                 ))}
+              </AnimatePresence>
+            </div>
+            
+            {/* Pagination Controls */}
+            {Math.ceil(history.length / itemsPerPage) > 1 && (
+              <div className="flex items-center justify-center gap-4 mt-8 pt-6 border-t border-gray-100">
+                <button
+                  onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+                  disabled={currentPage === 1}
+                  className="w-10 h-10 rounded-full flex items-center justify-center border border-gray-200 text-gray-500 hover:bg-[#ed1e28] hover:text-white hover:border-[#ed1e28] transition-all disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-gray-500 disabled:hover:border-gray-200"
+                >
+                  <ChevronLeft size={18} />
+                </button>
+                
+                <div className="flex items-center gap-2">
+                  {Array.from({ length: Math.ceil(history.length / itemsPerPage) }).map((_, idx) => (
+                    <button
+                      key={idx}
+                      onClick={() => setCurrentPage(idx + 1)}
+                      className={`w-2.5 h-2.5 rounded-full transition-all duration-300 ${
+                        currentPage === idx + 1 
+                          ? "bg-[#ed1e28] w-8" 
+                          : "bg-gray-300 hover:bg-gray-400"
+                      }`}
+                    />
+                  ))}
+                </div>
+
+                <button
+                  onClick={() => setCurrentPage(prev => Math.min(Math.ceil(history.length / itemsPerPage), prev + 1))}
+                  disabled={currentPage === Math.ceil(history.length / itemsPerPage)}
+                  className="w-10 h-10 rounded-full flex items-center justify-center border border-gray-200 text-gray-500 hover:bg-[#ed1e28] hover:text-white hover:border-[#ed1e28] transition-all disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-gray-500 disabled:hover:border-gray-200"
+                >
+                  <ChevronRight size={18} />
+                </button>
               </div>
             )}
           </div>
-          
-          {history.length > 5 && (
-            <div className="text-center pt-4">
-              <Link href="/analysis" className="inline-flex items-center gap-2 text-sm font-bold text-[#b6252a] hover:text-[#ed1e28] uppercase tracking-widest decoration-2 underline-offset-4 hover:underline transition-all">
-                Lihat Semua Arsip <TrendingUp size={16}/>
-              </Link>
-            </div>
-          )}
-        </div>
-
-        {/* Right Column: Stats & Actions (span 4) */}
-        <div className="lg:col-span-4 space-y-10">
-          
-          <div>
-            <h3 className="text-xs font-black text-[#959597] uppercase tracking-widest mb-6 flex items-center gap-2">
-              <span className="w-4 h-4 bg-[#959597]/20 grid place-items-center"><span className="w-1.5 h-1.5 bg-[#55565b] rounded-full"></span></span> Metrik Utama
-            </h3>
-            <div className="space-y-4 relative z-10">
-              <div className="bg-[#ffffff] p-6 rounded-[24px] border border-[#959597]/20 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex justify-between items-end group hover:border-[#b6252a]/50 transition-all duration-300">
-                <div>
-                  <p className="text-[#959597] text-xs font-bold uppercase tracking-widest mb-1 flex items-center gap-1.5"><TrendingUp size={12}/> Skor Tertinggi</p>
-                  <p className="text-5xl font-black text-[#000000] tracking-tighter">
-                    {history.length > 0 ? Math.max(...history.map((h) => h.match_score)) : "0"}<span className="text-2xl text-[#ed1e28]">%</span>
-                  </p>
-                </div>
-              </div>
-              
-              <div className="bg-[#ffffff] p-6 rounded-[24px] border border-[#959597]/20 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex justify-between items-end group hover:border-[#b6252a]/50 transition-all duration-300">
-                <div>
-                  <p className="text-[#959597] text-xs font-bold uppercase tracking-widest mb-1 flex items-center gap-1.5"><Activity size={12}/> Transkrip Disimpan</p>
-                  <p className="text-5xl font-black text-[#000000] tracking-tighter">
-                    {transcripts.length}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <h3 className="text-xs font-black text-[#959597] uppercase tracking-widest mb-6 flex items-center gap-2">
-              <span className="w-4 h-4 bg-[#959597]/20 grid place-items-center"><span className="w-1.5 h-1.5 bg-[#55565b]"></span></span> Akses Cepat
-            </h3>
-            <div className="flex flex-col border-t border-[#959597]/20">
-              {quickActions.map(({ href, label, desc }, idx) => (
-                <Link
-                  key={href}
-                  href={href}
-                  className="group flex flex-col p-4 border-b border-transparent rounded-[16px] hover:bg-[#959597]/10 transition-colors duration-300"
-                >
-                  <h4 className="text-[#000000] font-extrabold text-lg group-hover:text-[#b6252a] transition-colors duration-300 flex justify-between items-center">
-                    {label}
-                    <span className="text-[#959597] group-hover:text-[#ed1e28] group-hover:translate-x-1 transition-all">→</span>
-                  </h4>
-                  <p className="text-[#55565b] text-xs font-medium mt-1">{desc}</p>
-                </Link>
-              ))}
-            </div>
-          </div>
-          
-        </div>
-
-      </div>
+        )}
+      </motion.div>
     </div>
   );
 }
